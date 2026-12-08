@@ -4,24 +4,40 @@ import (
 	"fmt"
 	"log"
 
+	"os"
+
 	"github.com/Jamersal/internal/config"
 )
 
+type state struct {
+	cfg *config.Config
+}
+
 func main() {
+
 	cfg, err := config.Read()
 	if err != nil {
 		log.Fatalf("error reading config: %v", err)
 	}
 	fmt.Printf("Read config: %+v\n", cfg)
+	s := &state{
+		cfg: &cfg,
+	}
+	cmds := commands{
+		handlers: make(map[string]func(*state, command) error),
+	}
+	cmds.register("login", handlerLogin)
+	if len(os.Args) < 2 {
+		log.Fatal("need to provide a command")
 
-	err = cfg.SetUser("lane")
+	}
+	cmd := command{
+		name: os.Args[1],
+		args: os.Args[2:],
+	}
+	err = cmds.run(s, cmd)
 	if err != nil {
-		log.Fatalf("couldn't set current user: %v", err)
+		log.Fatalf("error running command: %v", err)
 	}
 
-	cfg, err = config.Read()
-	if err != nil {
-		log.Fatalf("error reading config: %v", err)
-	}
-	fmt.Printf("Read config again: %+v\n", cfg)
 }
