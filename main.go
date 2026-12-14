@@ -1,8 +1,12 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
+
+	"github.com/Jamersal/internal/database"
+	_ "github.com/lib/pq"
 
 	"os"
 
@@ -11,22 +15,34 @@ import (
 
 type state struct {
 	cfg *config.Config
+	db  *database.Queries
 }
 
 func main() {
 
 	cfg, err := config.Read()
+
 	if err != nil {
 		log.Fatalf("error reading config: %v", err)
 	}
+
+	dbURL := cfg.DBURL
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatalf("error opening database: %v", err)
+	}
+	queries := database.New(db)
+
 	fmt.Printf("Read config: %+v\n", cfg)
 	s := &state{
 		cfg: &cfg,
+		db:  queries,
 	}
 	cmds := commands{
 		handlers: make(map[string]func(*state, command) error),
 	}
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 	if len(os.Args) < 2 {
 		log.Fatal("need to provide a command")
 
