@@ -22,3 +22,4 @@ users;
 SELECT 
 *
  FROM users;
+

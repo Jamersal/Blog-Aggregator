@@ -46,6 +46,7 @@ func main() {
 	cmds.register("reset", handlerReset)
 	cmds.register("users", handlerUsers)
 	cmds.register("agg", handlerAgg)
+	cmds.register("addfeed", handleraddFeed)
 	if len(os.Args) < 2 {
 		log.Fatal("need to provide a command")
 
