@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 
 	"github.com/Jamersal/internal/database"
@@ -33,7 +32,6 @@ func main() {
 	}
 	queries := database.New(db)
 
-	fmt.Printf("Read config: %+v\n", cfg)
 	s := &state{
 		cfg: &cfg,
 		db:  queries,
@@ -47,6 +45,7 @@ func main() {
 	cmds.register("users", handlerUsers)
 	cmds.register("agg", handlerAgg)
 	cmds.register("addfeed", handleraddFeed)
+	cmds.register("feeds", handlerFeeds)
 	if len(os.Args) < 2 {
 		log.Fatal("need to provide a command")
 
