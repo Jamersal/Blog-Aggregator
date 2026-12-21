@@ -10,15 +10,12 @@ import (
 	"github.com/google/uuid"
 )
 
-func handleraddFeed(s *state, cmd command) error {
+func handleraddFeed(s *state, cmd command, user database.User) error {
 	if len(cmd.args) < 2 {
 		return errors.New("feed name and URL are required")
 
 	}
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
+
 	params := database.CreateFeedParams{
 		ID:        uuid.New(),
 		Name:      cmd.args[0],
