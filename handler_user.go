@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"strconv"
+
 	"github.com/Jamersal/internal/database"
 	"github.com/google/uuid"
 )
@@ -68,4 +70,37 @@ func handlerUsers(s *state, cmd command) error {
 	}
 	return nil
 
+}
+
+func handlerBrowse(s *state, cmd command, user database.User) error {
+	limit := 2
+	if len(cmd.args) >= 1 {
+		argLimit, err := strconv.Atoi(cmd.args[0])
+		if err != nil {
+
+			return err
+		}
+		limit = argLimit
+	}
+
+	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return err
+	}
+	params := database.GetPostsForUserParams{
+		UserID: user.ID,
+		Limit:  int32(limit),
+	}
+	userPosts, err := s.db.GetPostsForUser(context.Background(), params)
+	if err != nil {
+		return err
+	}
+	for _, userPost := range userPosts {
+		fmt.Println(userPost.Title)
+		fmt.Println(userPost.Url)
+		fmt.Println(userPost.Description)
+		fmt.Println(userPost.PublishedAt)
+
+	}
+	return nil
 }

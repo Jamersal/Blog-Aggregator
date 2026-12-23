@@ -7,5 +7,6 @@ CREATE TABLE users(
 
 );
 
--- +goose Down
+
 DROP TABLE users;
+006_create_posts.sql
