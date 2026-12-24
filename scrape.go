@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"time"
 
 	"errors"
@@ -19,6 +20,7 @@ func scrapeFeeds(s *state) error {
 	if err != nil {
 		return err
 	}
+	fmt.Printf("Fetching feed: %s\n", feed.Name)
 	err = s.db.MarkFeedFetched(context.Background(), feed.ID)
 	if err != nil {
 		return err
@@ -75,7 +77,9 @@ func scrapeFeeds(s *state) error {
 				continue
 			}
 			log.Println(err)
+			continue
 		}
+		fmt.Printf("Found post: %s\n", item.Title)
 
 	}
 	return nil
